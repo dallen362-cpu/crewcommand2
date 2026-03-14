@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CREWCOMMAND™ — Mobile App</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --cc-black:#0a0a0f;--cc-deep:#0d1117;--cc-dark:#131820;--cc-mid:#1a222d;
+  --cc-orange:#ff6a2b;--cc-amber:#ffb347;--cc-teal:#00e5a0;--cc-blue:#00b4ff;
+  --cc-storm:#6366f1;--cc-white:#f0f4f8;--cc-muted:#8b95a5;
+  --cc-grad:linear-gradient(135deg,#ff6a2b,#ff4500,#ff6a2b);
+}
+body{font-family:'DM Sans',sans-serif;background:#0d0d14;color:var(--cc-white);display:flex;justify-content:center;align-items:flex-start;min-height:100vh;padding:2rem;overflow-x:hidden}
+
+/* ============ APP SHOWCASE ============ */
+.showcase{display:flex;gap:4rem;align-items:flex-start;flex-wrap:wrap;justify-content:center;max-width:1200px}
+.showcase-info{max-width:400px;padding-top:2rem}
+.showcase-info .badge{display:inline-flex;align-items:center;gap:6px;font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--cc-orange);background:rgba(255,106,43,.08);padding:5px 14px;border-radius:20px;border:1px solid rgba(255,106,43,.15);margin-bottom:1.5rem}
+.showcase-info h1{font-family:'Archivo Black',sans-serif;font-size:2.2rem;line-height:1.1;margin-bottom:1rem}
+.showcase-info h1 .cmd{background:var(--cc-grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.showcase-info p{color:var(--cc-muted);font-size:.95rem;line-height:1.7;font-weight:300;margin-bottom:1.5rem}
+.feature-pills{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:2rem}
+.feature-pills .pill{font-size:.7rem;letter-spacing:1px;text-transform:uppercase;padding:6px 14px;border-radius:20px;background:var(--cc-dark);border:1px solid rgba(255,255,255,.06);color:var(--cc-muted)}
+.feature-pills .pill.active{border-color:var(--cc-orange);color:var(--cc-orange);background:rgba(255,106,43,.06)}
+.store-btns{display:flex;gap:12px;flex-wrap:wrap}
+.store-btn{display:flex;align-items:center;gap:10px;background:var(--cc-dark);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:10px 20px;color:var(--cc-white);cursor:pointer;transition:all .2s}
+.store-btn:hover{border-color:var(--cc-orange);transform:translateY(-2px)}
+.store-btn .store-icon{font-size:1.5rem}
+.store-btn .store-text{text-align:left}
+.store-btn .store-text .small{font-size:.6rem;color:var(--cc-muted);text-transform:uppercase;letter-spacing:1px}
+.store-btn .store-text .big{font-size:.9rem;font-weight:600}
+
+/* ============ PHONE FRAME ============ */
+.phone-wrap{perspective:1200px}
+.phone{width:375px;height:812px;background:var(--cc-black);border-radius:48px;border:3px solid #2a2a35;position:relative;overflow:hidden;box-shadow:0 40px 100px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.03),inset 0 0 0 1px rgba(255,255,255,.02);transform:rotateY(-4deg) rotateX(2deg);transition:transform .5s}
+.phone:hover{transform:rotateY(0) rotateX(0)}
+.phone-notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:160px;height:34px;background:var(--cc-black);border-radius:0 0 20px 20px;z-index:100;display:flex;align-items:center;justify-content:center}
+.phone-notch .cam{width:10px;height:10px;border-radius:50%;background:#1a1a25;border:2px solid #2a2a35}
+.phone-screen{position:absolute;inset:3px;border-radius:45px;overflow:hidden;overflow-y:auto;background:var(--cc-deep)}
+.phone-screen::-webkit-scrollbar{display:none}
+
+/* ============ APP SCREENS ============ */
+.app-status-bar{display:flex;justify-content:space-between;align-items:center;padding:14px 24px 8px;font-size:11px;color:var(--cc-muted);font-weight:500;position:sticky;top:0;background:rgba(13,17,23,.9);backdrop-filter:blur(20px);z-index:50;border-radius:45px 45px 0 0}
+.app-header{padding:8px 20px 16px;display:flex;align-items:center;justify-content:space-between}
+.app-logo{font-family:'Archivo Black',sans-serif;font-size:1.1rem}
+.app-logo .cmd{color:var(--cc-orange)}
+.app-avatar{width:36px;height:36px;border-radius:50%;background:rgba(255,106,43,.1);border:1.5px solid rgba(255,106,43,.3);display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;color:var(--cc-orange)}
+
+/* Dashboard Cards */
+.app-section{padding:0 16px 16px}
+.app-section-title{font-size:.65rem;letter-spacing:2px;text-transform:uppercase;color:var(--cc-muted);margin-bottom:10px;padding-left:4px;font-family:'JetBrains Mono',monospace}
+.kpi-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.kpi{background:var(--cc-mid);border-radius:16px;padding:14px;position:relative;overflow:hidden}
+.kpi::after{content:'';position:absolute;top:-20px;right:-20px;width:60px;height:60px;border-radius:50%;opacity:.06}
+.kpi.orange::after{background:var(--cc-orange)}.kpi.teal::after{background:var(--cc-teal)}
+.kpi.blue::after{background:var(--cc-blue)}.kpi.storm::after{background:var(--cc-storm)}
+.kpi .kpi-val{font-family:'Archivo Black',sans-serif;font-size:1.4rem;line-height:1;margin-bottom:2px}
+.kpi.orange .kpi-val{color:var(--cc-orange)}.kpi.teal .kpi-val{color:var(--cc-teal)}
+.kpi.blue .kpi-val{color:var(--cc-blue)}.kpi.storm .kpi-val{color:var(--cc-storm)}
+.kpi .kpi-label{font-size:.65rem;color:var(--cc-muted);letter-spacing:.5px}
+.kpi .kpi-delta{font-size:.6rem;color:var(--cc-teal);margin-top:4px}
+
+/* AI Agent Card */
+.ai-card{background:var(--cc-mid);border-radius:20px;padding:18px;margin-bottom:16px;border:1px solid rgba(99,102,241,.1);position:relative;overflow:hidden}
+.ai-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--cc-storm),var(--cc-teal),var(--cc-orange))}
+.ai-card-header{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.ai-card-orb{width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 40% 35%,rgba(99,102,241,.2),rgba(0,229,160,.1));border:1.5px solid rgba(99,102,241,.2);display:flex;align-items:center;justify-content:center;position:relative}
+.ai-card-orb .mini-bars{display:flex;gap:2px;align-items:flex-end}
+.ai-card-orb .mini-bars span{width:2px;background:var(--cc-orange);border-radius:1px;animation:mini-speak .8s ease-in-out infinite}
+.ai-card-orb .mini-bars span:nth-child(1){height:6px;animation-delay:0s}
+.ai-card-orb .mini-bars span:nth-child(2){height:10px;animation-delay:.1s}
+.ai-card-orb .mini-bars span:nth-child(3){height:14px;animation-delay:.05s}
+.ai-card-orb .mini-bars span:nth-child(4){height:8px;animation-delay:.2s}
+.ai-card-orb .mini-bars span:nth-child(5){height:4px;animation-delay:.15s}
+@keyframes mini-speak{0%,100%{height:3px}50%{height:var(--mh,14px)}}
+.ai-card-orb .mini-bars span:nth-child(1){--mh:8px}.ai-card-orb .mini-bars span:nth-child(2){--mh:14px}
+.ai-card-orb .mini-bars span:nth-child(3){--mh:18px}.ai-card-orb .mini-bars span:nth-child(4){--mh:10px}
+.ai-card-orb .mini-bars span:nth-child(5){--mh:6px}
+.ai-card-info .ai-status{font-size:.85rem;font-weight:600}
+.ai-card-info .ai-sub{font-size:.7rem;color:var(--cc-muted)}
+.ai-live-tag{margin-left:auto;font-size:.55rem;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;padding:3px 10px;border-radius:12px;background:rgba(0,229,160,.1);color:var(--cc-teal);border:1px solid rgba(0,229,160,.2)}
+.ai-transcript{background:rgba(0,0,0,.2);border-radius:12px;padding:12px;margin-top:8px}
+.ai-transcript .line{display:flex;gap:8px;margin-bottom:8px;font-size:.75rem;line-height:1.4}
+.ai-transcript .line:last-child{margin:0}
+.ai-transcript .speaker{font-weight:600;flex-shrink:0;font-size:.65rem;padding-top:1px}
+.ai-transcript .speaker.ai{color:var(--cc-orange)}
+.ai-transcript .speaker.caller{color:var(--cc-teal)}
+.ai-transcript .msg{color:var(--cc-muted)}
+
+/* Weather Widget */
+.wx-widget{background:var(--cc-mid);border-radius:16px;overflow:hidden;margin-bottom:16px}
+.wx-widget-header{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.03)}
+.wx-widget-header .wx-dot{width:6px;height:6px;border-radius:50%;background:#ff3b30;animation:pulse-dot 1.5s infinite}
+@keyframes pulse-dot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.7)}}
+.wx-widget-header span{font-size:.65rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--cc-muted);font-family:'JetBrains Mono',monospace}
+.wx-rows{padding:0}
+.wx-row{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.02)}
+.wx-row:last-child{border:none}
+.wx-row .wx-r-name{font-size:.8rem;font-weight:500}
+.wx-row .wx-r-status{font-size:.65rem;padding:3px 8px;border-radius:8px}
+.wx-row .wx-r-status.severe{background:rgba(255,59,48,.1);color:#ff3b30}
+.wx-row .wx-r-status.warning{background:rgba(255,179,71,.1);color:var(--cc-amber)}
+.wx-row .wx-r-status.clear{background:rgba(0,229,160,.1);color:var(--cc-teal)}
+
+/* DID Card */
+.did-card{background:var(--cc-mid);border-radius:16px;padding:14px;margin-bottom:10px;display:flex;align-items:center;gap:12px;border:1px solid rgba(255,255,255,.03)}
+.did-card .did-icon{width:40px;height:40px;border-radius:12px;background:rgba(255,106,43,.08);border:1px solid rgba(255,106,43,.15);display:flex;align-items:center;justify-content:center;font-size:.9rem;flex-shrink:0}
+.did-card .did-info .did-num{font-family:'JetBrains Mono',monospace;font-size:.85rem;font-weight:500;color:var(--cc-orange)}
+.did-card .did-info .did-market{font-size:.65rem;color:var(--cc-muted)}
+.did-card .did-stats{margin-left:auto;text-align:right}
+.did-card .did-stats .did-calls{font-size:.85rem;font-weight:600}
+.did-card .did-stats .did-label{font-size:.6rem;color:var(--cc-muted)}
+
+/* Nav Bar */
+.app-nav{position:sticky;bottom:0;background:rgba(13,17,23,.95);backdrop-filter:blur(20px);border-top:1px solid rgba(255,255,255,.04);display:flex;justify-content:space-around;padding:10px 0 28px;z-index:50}
+.nav-item{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:.6rem;color:var(--cc-muted);letter-spacing:.5px;cursor:pointer;transition:color .2s}
+.nav-item.active{color:var(--cc-orange)}
+.nav-item .nav-icon{font-size:1.1rem}
+.nav-item.active .nav-icon{filter:drop-shadow(0 0 6px rgba(255,106,43,.4))}
+
+/* Mini chart */
+.mini-chart{display:flex;align-items:flex-end;gap:2px;height:30px;margin-top:8px}
+.mini-chart .bar{flex:1;background:rgba(255,106,43,.15);border-radius:2px 2px 0 0;transition:background .2s}
+.mini-chart .bar.high{background:rgba(255,106,43,.5)}
+
+@media(max-width:900px){
+  .showcase{flex-direction:column;align-items:center}
+  .showcase-info{text-align:center;padding-top:0}
+  .feature-pills,.store-btns{justify-content:center}
+}
+</style>
+</head>
+<body>
+
+<div class="showcase">
+
+  <!-- INFO PANEL -->
+  <div class="showcase-info">
+    <div class="badge">Companion App</div>
+    <h1>CREW<span class="cmd">COMMAND</span><span style="font-size:.4em;color:var(--cc-muted)">™</span><br><span style="font-size:.5em;font-family:'DM Sans',sans-serif;font-weight:300;color:var(--cc-muted)">Mobile Command Center</span></h1>
+    <p>Everything that powers the CREWCOMMAND™ platform — in your pocket. Monitor live AI calls, track weather events, view Smart DID performance, and dispatch crews in real-time from anywhere.</p>
+    <div class="feature-pills">
+      <span class="pill active">AI Agent Monitor</span>
+      <span class="pill active">Storm Tracking</span>
+      <span class="pill">Smart DID Analytics</span>
+      <span class="pill">Crew Dispatch</span>
+      <span class="pill">CRM Integration</span>
+      <span class="pill">Revenue Dashboard</span>
+    </div>
+    <div class="store-btns">
+      <div class="store-btn">
+        <div class="store-icon">&#63743;</div>
+        <div class="store-text"><div class="small">Download on the</div><div class="big">App Store</div></div>
+      </div>
+      <div class="store-btn">
+        <div class="store-icon">&#9654;</div>
+        <div class="store-text"><div class="small">Get it on</div><div class="big">Google Play</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHONE MOCKUP -->
+  <div class="phone-wrap">
+    <div class="phone">
+      <div class="phone-notch"><div class="cam"></div></div>
+      <div class="phone-screen">
+
+        <!-- Status Bar -->
+        <div class="app-status-bar">
+          <span>9:41</span>
+          <span style="display:flex;gap:4px;align-items:center">
+            <span style="font-size:9px">5G</span>
+            <span style="font-size:12px">&#9679;&#9679;&#9679;&#9675;</span>
+            <span style="font-size:14px">&#128267;</span>
+          </span>
+        </div>
+
+        <!-- App Header -->
+        <div class="app-header">
+          <div class="app-logo">CREW<span class="cmd">COMMAND</span></div>
+          <div class="app-avatar">RC</div>
+        </div>
+
+        <!-- KPI Dashboard -->
+        <div class="app-section">
+          <div class="app-section-title">Today's Performance</div>
+          <div class="kpi-row">
+            <div class="kpi orange">
+              <div class="kpi-val">47</div>
+              <div class="kpi-label">Calls Handled</div>
+              <div class="kpi-delta">&#9650; 23% vs yesterday</div>
+            </div>
+            <div class="kpi teal">
+              <div class="kpi-val">$34.2K</div>
+              <div class="kpi-label">Revenue Pipeline</div>
+              <div class="kpi-delta">&#9650; 18% vs yesterday</div>
+            </div>
+            <div class="kpi blue">
+              <div class="kpi-val">12</div>
+              <div class="kpi-label">Jobs Dispatched</div>
+              <div class="kpi-delta">&#9650; 8% vs yesterday</div>
+            </div>
+            <div class="kpi storm">
+              <div class="kpi-val">0</div>
+              <div class="kpi-label">Missed Calls</div>
+              <div class="kpi-delta" style="color:var(--cc-teal)">Perfect streak: 47 days</div>
+            </div>
+          </div>
+
+          <!-- Mini Chart -->
+          <div style="background:var(--cc-mid);border-radius:16px;padding:14px;margin-bottom:16px">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+              <span style="font-size:.75rem;font-weight:500">Call Volume — 7 Day</span>
+              <span style="font-size:.65rem;color:var(--cc-teal)">&#9650; 31%</span>
+            </div>
+            <div class="mini-chart">
+              <div class="bar" style="height:40%"></div>
+              <div class="bar" style="height:55%"></div>
+              <div class="bar" style="height:35%"></div>
+              <div class="bar" style="height:70%"></div>
+              <div class="bar high" style="height:85%"></div>
+              <div class="bar high" style="height:95%"></div>
+              <div class="bar high" style="height:100%"></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:.55rem;color:var(--cc-muted);margin-top:4px">
+              <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- AI Agent Live Card -->
+        <div class="app-section">
+          <div class="app-section-title">AI Agent — Live</div>
+          <div class="ai-card">
+            <div class="ai-card-header">
+              <div class="ai-card-orb">
+                <div class="mini-bars">
+                  <span></span><span></span><span></span><span></span><span></span>
+                </div>
+              </div>
+              <div class="ai-card-info">
+                <div class="ai-status">Voice Agent Active</div>
+                <div class="ai-sub">Handling call from (407) 555-0193</div>
+              </div>
+              <div class="ai-live-tag">LIVE</div>
+            </div>
+            <div class="ai-transcript">
+              <div class="line"><span class="speaker ai">AI:</span><span class="msg">"I can see your area had 1.5 inch hail last night. Let me schedule a free inspection..."</span></div>
+              <div class="line"><span class="speaker caller">Caller:</span><span class="msg">"Yes please, we need someone out ASAP."</span></div>
+              <div class="line"><span class="speaker ai">AI:</span><span class="msg">"I have a crew available tomorrow at 8 AM. I'll also start your insurance pre-qualification..."</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Weather Widget -->
+        <div class="app-section">
+          <div class="app-section-title">Storm Intelligence</div>
+          <div class="wx-widget">
+            <div class="wx-widget-header">
+              <div class="wx-dot"></div>
+              <span>Live Weather Feed</span>
+            </div>
+            <div class="wx-rows">
+              <div class="wx-row">
+                <div class="wx-r-name">Orlando Metro</div>
+                <div class="wx-r-status severe">Severe Hail</div>
+              </div>
+              <div class="wx-row">
+                <div class="wx-r-name">Tampa Bay</div>
+                <div class="wx-r-status warning">Wind Advisory</div>
+              </div>
+              <div class="wx-row">
+                <div class="wx-r-name">Jacksonville</div>
+                <div class="wx-r-status clear">Clear</div>
+              </div>
+              <div class="wx-row">
+                <div class="wx-r-name">Fort Lauderdale</div>
+                <div class="wx-r-status warning">Inbound — 6hr</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Smart DID Performance -->
+        <div class="app-section">
+          <div class="app-section-title">Smart DID Performance</div>
+          <div class="did-card">
+            <div class="did-icon">&#9742;</div>
+            <div class="did-info">
+              <div class="did-num">1-800-ROOF-NOW</div>
+              <div class="did-market">National Broadcast</div>
+            </div>
+            <div class="did-stats">
+              <div class="did-calls">23</div>
+              <div class="did-label">calls today</div>
+            </div>
+          </div>
+          <div class="did-card">
+            <div class="did-icon">&#9742;</div>
+            <div class="did-info">
+              <div class="did-num">407-STORM-FIX</div>
+              <div class="did-market">Orlando Metro</div>
+            </div>
+            <div class="did-stats">
+              <div class="did-calls">14</div>
+              <div class="did-label">calls today</div>
+            </div>
+          </div>
+          <div class="did-card">
+            <div class="did-icon">&#9742;</div>
+            <div class="did-info">
+              <div class="did-num">813-ROOF-PRO</div>
+              <div class="did-market">Tampa Bay</div>
+            </div>
+            <div class="did-stats">
+              <div class="did-calls">10</div>
+              <div class="did-label">calls today</div>
+            </div>
+          </div>
+          <div style="height:20px"></div>
+        </div>
+
+        <!-- Bottom Nav -->
+        <div class="app-nav">
+          <div class="nav-item active"><span class="nav-icon">&#9671;</span>Dashboard</div>
+          <div class="nav-item"><span class="nav-icon">&#9742;</span>Calls</div>
+          <div class="nav-item"><span class="nav-icon">&#9729;</span>Weather</div>
+          <div class="nav-item"><span class="nav-icon">&#9881;</span>Settings</div>
+        </div>
+
+      </div><!-- /phone-screen -->
+    </div><!-- /phone -->
+  </div>
+
+</div><!-- /showcase -->
+
+</body>
+</html>
